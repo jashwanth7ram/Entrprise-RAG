@@ -31,10 +31,14 @@ Open [Folio](http://127.0.0.1:8012/) and use **+** to add a PDF or DOCX up to 10
 
 1. FastAPI validates the upload, checks for duplicates and stores the file under `uploads/`.
 2. LangGraph extracts pages or elements, splits the text into overlapping chunks and saves 1,024-dimensional embeddings in PostgreSQL with pgvector.
-3. The retriever combines text and vector search using reciprocal rank fusion and returns up to three passages from the chosen document.
+3. For factual questions, the retriever combines text and vector search using reciprocal rank fusion and returns up to three passages from the chosen document.
 4. With `CHAT_ARCHITECTURE=verified_draft`, Groq drafts an answer and selects quotes. Python checks each quote. A second Groq call checks the claims before release. A follow-up can use an additional call to resolve references.
 
 Set `CHAT_ARCHITECTURE=evidence_first` and restart FastAPI to use the earlier graph. The [benchmark](evals/architecture_comparison.md) documents the trade-offs. The verifier can reject answerable questions or miss an unsupported inference. Review the citations when accuracy matters.
+
+### Document summaries
+
+With the default verifier, **Summarize** and **Key details** read chunks from the selected file in document order. For files over 12 chunks, Folio samples 12 positions from the first to the last and labels the summary as partial. Groq returns the IDs of the excerpts it used. Folio checks the IDs, takes the original text for each citation, then verifies the claims against those passages. This skips the query embedding and uses up to two Groq calls. Topic-specific questions still use hybrid search.
 
 ## Storage and provider access
 

@@ -73,6 +73,7 @@ def embeddings():
 @pytest.fixture
 def groq_chat(monkeypatch):
     draft = Mock()
+    summary = Mock()
     verify = Mock()
     select = Mock()
     answer = Mock()
@@ -83,6 +84,7 @@ def groq_chat(monkeypatch):
         assert method == "json_schema" and strict
         return {
             search_graph.DraftAnswer: draft,
+            search_graph.SummaryDraft: summary,
             search_graph.VerificationResult: verify,
             search_graph.EvidenceSelection: select,
             search_graph.GroundedAnswer: answer,
@@ -91,7 +93,7 @@ def groq_chat(monkeypatch):
 
     model.with_structured_output.side_effect = structured_output
     monkeypatch.setattr(search_graph, "ChatGroq", Mock(return_value=model))
-    return SimpleNamespace(draft=draft.invoke, verify=verify.invoke, follow_up=follow_up.invoke,
+    return SimpleNamespace(draft=draft.invoke, summary=summary.invoke, verify=verify.invoke, follow_up=follow_up.invoke,
                            select=select.invoke, answer=answer.invoke)
 
 

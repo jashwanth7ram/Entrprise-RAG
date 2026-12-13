@@ -18,6 +18,7 @@ from app.core.config import EMBEDDING_DIMENSIONS, settings
 from app.db.models import Document, DocumentChunk
 from app.services.search_graph import (
     Claim, DraftAnswer, EvidenceQuote, EvidenceSelection, GroundedAnswer, StandaloneQuestion, VerificationResult,
+    SUMMARY_LIMIT, SummaryDraft, is_document_summary,
 )
 
 DOCUMENTS = "/api/v1/documents"
@@ -25,6 +26,7 @@ CHAT = "/api/v1/chat"
 WARRANTY = "The DewPoint sensor has a two-year warranty."
 POLICY = f"Service policy. {WARRANTY}"
 QUESTION = "What is the DewPoint warranty?"
+SUMMARY = "Summarize the main points in this document."
 EMBEDDING_REQUEST = httpx.Request("POST", "https://example.test/embeddings")
 CHAT_REQUEST = httpx.Request("POST", "https://example.test/chat")
 
@@ -82,6 +84,102 @@ def test_evidence_first_remains_available(client, handbook_id, groq_chat, monkey
     assert "fabricated" not in groq_chat.answer.call_args.args[0][-1][1]
     groq_chat.draft.assert_not_called()
     groq_chat.verify.assert_not_called()
+
+
+@pytest.mark.parametrize("question", [
+    SUMMARY, "What are the most important details in this document?", "Please summarise my CV.",
+    "Give me an overview of the attached PDF", "Summarize this résumé", "What is this document about?",
+])
+def test_whole_document_questions(question):
+    assert is_document_summary(question)
+
+
+@pytest.mark.parametrize("question", [
+    "Summarize the warranty policy", "Summarize this document's section on pricing.",
+    "Summarize the last answer", QUESTION,
+])
+def test_specific_questions_keep_hybrid_search(question):
+    assert not is_document_summary(question)
+
+
+def test_summary_reads_selected_document_and_verifies_original_text(client, groq_chat, embeddings):
+    pages = ["Alex Harper - Software Developer", "Skills: Python and SQL",
+             "Education: Computer Science", "Built a reporting dashboard."]
+    doc_id = upload(client, make_pdf(*pages), filename="cv.pdf").json()["document_id"]
+    upload(client, make_pdf("Other candidate: Lee"), filename="other.pdf")
+    summary = "Alex Harper built a reporting dashboard."
+    groq_chat.summary.return_value = SummaryDraft(answer=summary, source_numbers=[1, 4, 4])
+    groq_chat.verify.return_value = VerificationResult(
+        complete=True, claims=[Claim(statement=summary, supported=True, reason="")],
+    )
+    response = ask(client, doc_id, SUMMARY, history=[{"question": "Earlier?", "answer": "Unknown"}])
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["answer"] == summary
+    assert [c["source_number"] for c in data["citations"]] == [1, 4]
+    assert all(c["document_id"] == doc_id for c in data["citations"])
+    prompt = groq_chat.summary.call_args.args[0][-1][1]
+    for n, page in enumerate(pages, start=1):
+        assert f"[{n}]\n{page}" in prompt
+    assert "Other candidate" not in prompt
+    assert json.loads(groq_chat.verify.call_args.args[0][-1][1])["passages"] == [pages[0], pages[3]]
+    citation = data["citations"][1]
+    reference = f"{citation['chunk_number']}:{citation['highlight_start']}:{citation['highlight_end']}"
+    source = client.get(f"{DOCUMENTS}/{doc_id}/pdf/pages/4", params={"chunks": reference})
+    with pymupdf.open(stream=source.content) as pdf:
+        assert pdf[3].first_annot is not None
+    groq_chat.summary.assert_called_once()
+    groq_chat.verify.assert_called_once()
+    groq_chat.draft.assert_not_called()
+    groq_chat.follow_up.assert_not_called()
+    embeddings.aembed_query.assert_not_called()
+
+
+@pytest.mark.parametrize("ids", [[], [0], [1, 3], [1]])
+def test_summary_rejects_bad_ids_or_unsupported_facts(client, handbook_id, groq_chat, ids):
+    invented = "The warranty covers flooding."
+    groq_chat.summary.return_value = SummaryDraft(answer=invented, source_numbers=ids)
+    groq_chat.verify.return_value = VerificationResult(
+        complete=True, claims=[Claim(statement=invented, supported=False, reason="No flood coverage stated")],
+    )
+    data = ask(client, handbook_id, SUMMARY).json()
+    assert data["citations"] == []
+    assert invented not in data["answer"]
+    assert groq_chat.verify.call_count == int(ids == [1])
+
+
+def test_long_summary_samples_from_start_to_end_and_discloses_coverage(client, groq_chat):
+    pages = [f"Project number {i}." for i in range(2 * SUMMARY_LIMIT)]
+    doc_id = upload(client, make_pdf(*pages)).json()["document_id"]
+    groq_chat.summary.return_value = SummaryDraft(answer=pages[-1], source_numbers=[SUMMARY_LIMIT])
+    groq_chat.verify.return_value = VerificationResult(
+        complete=True, claims=[Claim(statement=pages[-1], supported=True, reason="")],
+    )
+    data = ask(client, doc_id, SUMMARY).json()
+    prompt = groq_chat.summary.call_args.args[0][-1][1]
+    assert prompt.count("Project number") == SUMMARY_LIMIT
+    assert pages[0] in prompt and pages[-1] in prompt
+    assert "selected passages" in data["answer"]
+    assert data["citations"][0]["source_number"] == len(pages)
+
+
+def test_docx_summary_keeps_element_numbers(client, groq_chat):
+    doc = WordDocument()
+    doc.add_paragraph("Skills")
+    doc.add_paragraph("Python and SQL")
+    content = BytesIO()
+    doc.save(content)
+    doc_id = upload(client, content.getvalue(), filename="cv.docx").json()["document_id"]
+    summary = "Skills include Python and SQL."
+    groq_chat.summary.return_value = SummaryDraft(answer=summary, source_numbers=[1, 2])
+    groq_chat.verify.return_value = VerificationResult(
+        complete=True, claims=[Claim(statement=summary, supported=True, reason="")],
+    )
+    data = ask(client, doc_id, SUMMARY).json()
+    assert data["answer"] == summary
+    assert [(c["source_type"], c["source_number"]) for c in data["citations"]] == [
+        ("element", 1), ("element", 2),
+    ]
 
 
 def test_pdf_upload_chat_and_clickable_citation(client, handbook_id, database, groq_chat):
