@@ -29,6 +29,19 @@ class Settings(BaseSettings):
     CHUNK_SIZE: int = 1000
     CHUNK_OVERLAP: int = 150
 
+    SECURE_COOKIES: bool = False
+    ALLOW_REGISTRATION: bool = False
+    CHAT_PER_MINUTE: int = Field(15, ge=1)
+    CHAT_PER_DAY: int = Field(100, ge=1)
+    UPLOADS_PER_DAY: int = Field(25, ge=1)
+    MAX_ACCOUNT_MIB: int = Field(256, ge=1)
+    S3_BUCKET: str = ""
+    AWS_REGION: str = "ap-south-1"
+    RERANK: bool = True
+    OCR_ENABLED: bool = True
+    MAX_PAGES: int = Field(150, ge=1)
+    MAX_CHUNKS: int = Field(500, ge=1)
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

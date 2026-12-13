@@ -1,5 +1,6 @@
 from langgraph.graph import END, START, StateGraph
 
+from app.services.extraction import extract_records
 from app.services.nodes import (
     build_chunks,
     build_embeddings,
@@ -11,6 +12,8 @@ from app.services.nodes import (
 from app.services.state import EmbeddingOptions, ProcessingState
 
 workflow = StateGraph(ProcessingState, context_schema=EmbeddingOptions)
+workflow.add_node("extract_records", extract_records)
+workflow.add_edge("extract_records", "extract_chunks")
 workflow.add_node("extract_pages", extract_pages)
 workflow.add_node("extract_docx", extract_docx)
 workflow.add_node("extracted_text", check_extracted_text)

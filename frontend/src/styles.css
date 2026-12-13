@@ -554,3 +554,37 @@ svg { flex-shrink: 0; }
   *, *::before, *::after { transition-duration: 0s !important; }
   .thinking .is-current { animation: none; }
 }
+
+.account {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 36%, #141414, #000 63%);
+}
+.account form { width: min(100%, 348px); display: grid; gap: 20px; }
+.account h1 { font-size: 32px; letter-spacing: -.04em; margin: 10px 0 2px; }
+.account label { font-size: 14px; color: #ccc; display: grid; gap: 8px; }
+.account input, .account button {
+  border: 1px solid #363636;
+  background: #171717;
+  font: inherit;
+  color: white;
+  border-radius: 12px;
+  padding: 14px;
+  min-width: 0;
+}
+.account input:focus { outline: 1px solid #aeaeae; }
+.account button { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; }
+.account button[type="submit"] { background: #eee; border-color: transparent; color: #111; font-weight: 650; }
+.account button[type="button"] { color: #bbb; background: none; border: none; padding: 0; }
+.account button[type="button"]:hover { color: white; }
+.account p { font-size: 14px; margin: 0; }
+.file-row { display: flex; align-items: center; gap: 3px; }
+.file-row .history-item { flex: 1; min-width: 0; }
+.file-row .icon-button { flex-shrink: 0; }
+.attached-list { display: flex; flex-wrap: wrap; gap: 0 8px; max-height: 140px; overflow-y: auto; }
+@media (max-width: 420px) {
+  .attachment-control[data-open="true"]:has(.attachment-files:not([hidden])) { flex-wrap: wrap; }
+  .attachment-files { max-width: 100%; }
+}

@@ -1,0 +1,19 @@
+[Unit]
+Description=Folio document worker
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/folio
+Environment=OPENROUTER_PAID_EMBEDDINGS=false ALLOW_REGISTRATION=false S3_BUCKET=
+ExecStart=/home/ubuntu/folio/.venv/bin/python -m app.worker
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

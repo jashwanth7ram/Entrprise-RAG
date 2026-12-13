@@ -31,7 +31,8 @@ def get_handbook_id() -> str:
     query = (
         select(Document.id)
         .join(DocumentChunk)
-        .where(Document.checksum == HANDBOOK_SHA256, DocumentChunk.embedding.is_not(None))
+        .where(Document.status == "uploaded", Document.checksum == HANDBOOK_SHA256,
+               DocumentChunk.embedding.is_not(None))
         .limit(1)
     )
     with Session(engine) as session:

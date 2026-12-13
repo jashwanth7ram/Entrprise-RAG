@@ -1,6 +1,12 @@
 from typing import Literal
 
-from langchain_community.document_loaders import PyMuPDFLoader, UnstructuredWordDocumentLoader
+import pymupdf
+from docx import Document as WordDocument
+from docx.table import Table
+from langchain_community.document_loaders import PyMuPDFLoader
+
+from app.services.extraction import InvalidDocument, ocr_page, table_text
+from app.services.state import CSV_CONTENT_TYPE, JSON_CONTENT_TYPE
 from langchain_openai import OpenAIEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langgraph.runtime import Runtime
@@ -33,12 +39,23 @@ def extract_pages(state: ProcessingState) -> dict[str, list[Section] | str]:
     sections: list[Section] = []
 
     try:
-        loader = PyMuPDFLoader(state["path"], mode="page")
-        for document in loader.lazy_load():
-            sections.append({
-                "number": document.metadata["page"] + 1,
-                "text": document.page_content.strip(),
-            })
+        with pymupdf.open(state["path"], filetype="pdf") as pdf:
+            if pdf.needs_pass:
+                raise InvalidDocument("Unlock the PDF before uploading.")
+            if len(pdf) > settings.MAX_PAGES:
+                raise InvalidDocument("Too many pages. Split the PDF into smaller files.")
+            loader = PyMuPDFLoader(state["path"], mode="page")
+            for document in loader.lazy_load():
+                index = document.metadata["page"]
+                page = pdf[index]
+                text = document.page_content.strip()
+                if text:
+                    tables = table_text(page)
+                    if tables:
+                        text += "\n" + tables
+                elif (ocr := ocr_page(page)) is not None:
+                    text = page.get_text(textpage=ocr).strip()
+                sections.append({"number": index + 1, "text": text})
     except FileDataError:
         return {"sections": [], "extraction_status": "pdf_read_error"}
 
@@ -46,23 +63,29 @@ def extract_pages(state: ProcessingState) -> dict[str, list[Section] | str]:
 
 
 def extract_docx(state: ProcessingState) -> dict[str, list[Section]]:
-    loader = UnstructuredWordDocumentLoader(state["path"], mode="elements")
-    sections: list[Section] = []
-
-    for element_number, document in enumerate(loader.load(), start=1):
-        text = document.page_content.strip()
-        if text:
-            sections.append({"number": element_number, "text": text})
-
+    sections = []
+    try:
+        document = WordDocument(state["path"])
+        for number, block in enumerate(document.iter_inner_content(), 1):
+            if isinstance(block, Table):
+                text = "\n".join(" | ".join(c.text.strip() for c in row.cells) for row in block.rows)
+            else:
+                text = block.text.strip()
+            if text:
+                sections.append({"number": number, "text": text})
+    except (ValueError, KeyError, SyntaxError, OSError) as exc:
+        raise InvalidDocument("This Word document cannot be read.") from exc
     return {"sections": sections}
 
 
-def route_document(state: ProcessingState) -> Literal["extract_pages", "extract_docx"]:
+def route_document(state: ProcessingState) -> Literal["extract_pages", "extract_docx", "extract_records"]:
     content_type = state.get("content_type")
     if content_type == PDF_CONTENT_TYPE:
         return "extract_pages"
     if content_type == DOCX_CONTENT_TYPE:
         return "extract_docx"
+    if content_type in (CSV_CONTENT_TYPE, JSON_CONTENT_TYPE):
+        return "extract_records"
     raise ValueError(f"Missing or unsupported content_type: {content_type!r}")
 
 
@@ -81,6 +104,8 @@ def build_chunks(state: ProcessingState) -> dict[str, list[TextChunk]]:
     chunks: list[TextChunk] = []
     for section in state["sections"]:
         for chunk_number, part in enumerate(splitter.split_text(section["text"]), start=1):
+            if len(chunks) >= settings.MAX_CHUNKS:
+                raise InvalidDocument("Too much text. Split the document into smaller files.")
             chunks.append({
                 "section_number": section["number"],
                 "chunk_number": chunk_number,

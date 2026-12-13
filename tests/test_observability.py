@@ -26,7 +26,7 @@ def test_missing_config_or_backend_failure_disables_export(monkeypatch):
     with TestClient(app) as client:
         assert client.get("/api/v1/health").status_code == 200
         response = client.post("/api/v1/chat", json={})
-        assert response.status_code == 422 and "x-trace-id" not in response.headers
+        assert response.status_code == 401 and "x-trace-id" not in response.headers
 
 
 def test_redaction_cost_and_api_error_trace(monkeypatch):
@@ -41,7 +41,7 @@ def test_redaction_cost_and_api_error_trace(monkeypatch):
     try:
         with TestClient(app) as client:
             response = client.post("/api/v1/chat", json={"question": "private-test"})
-            assert response.status_code == 422
+            assert response.status_code == 401
             assert "x-trace-id" not in client.get("/api/v1/health").headers
             with lf.start_as_current_observation(
                 name="test", as_type="generation", model="openai/gpt-oss-20b",

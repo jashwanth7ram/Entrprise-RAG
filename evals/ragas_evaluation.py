@@ -139,7 +139,9 @@ async def _evaluate(rows, output, all_metrics, fresh, selected, reuse, cached_on
                 base_url="https://openrouter.ai/api/v1",
                 api_key=settings.OPENROUTER_API_KEY.get_secret_value(), timeout=45,
             ))
-            embeddings = OpenAIEmbeddings(client=router, model=EMBEDDING_MODEL)
+            # The base model identifies cached scores. New calls are free-route only.
+            report["new_embedding_route"] = f"{EMBEDDING_MODEL}:free"
+            embeddings = OpenAIEmbeddings(client=router, model=report["new_embedding_route"])
         metrics = make_metrics(judge, embeddings)
         numbers = report.get("selected_cases", range(1, len(rows)+1))
         for i, number in enumerate(numbers):

@@ -4,6 +4,8 @@ from unicodedata import normalize
 
 import pymupdf
 
+from app.services.extraction import ocr_page
+
 
 def normalize_pdf_text(text: str) -> str:
     return "".join(normalize("NFKC", text).casefold().replace("\u00ad", "").split())
@@ -13,6 +15,8 @@ def highlight_passages(
     page: pymupdf.Page, passages: list[tuple[str, int, int]]
 ) -> None:
     words = page.get_text("words")
+    if not words and (ocr := ocr_page(page)) is not None:
+        words = page.get_text("words", textpage=ocr)
     parts = [normalize_pdf_text(word[4]) for word in words]
     offsets = [0]
     for part in parts:

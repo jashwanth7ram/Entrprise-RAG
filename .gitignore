@@ -15,3 +15,9 @@ evals/*.json
 evals/*.report.md
 frontend/node_modules/
 frontend/dist/
+
+.cache/
+backups/
+*.dump
+*.pem
+*.tar.gz

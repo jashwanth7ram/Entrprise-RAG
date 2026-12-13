@@ -20,5 +20,8 @@ pymupdf==2.2
 python-docx==1.2.0
 python-multipart==0.0.34
 sqlalchemy==2.1.9
-unstructured==0.27.39
 uvicorn==0.55.0
+
+pwdlib[argon2]==0.3.1
+boto3==1.44.23
+flashrank==0.2.10

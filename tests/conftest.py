@@ -13,7 +13,8 @@ from langchain_postgres import PGEngine
 from pydantic import SecretStr
 from sqlalchemy import create_engine, delete
 
-from app.api import chat, documents
+from app.api import auth, chat, documents
+from app import worker, manage
 from app.core.config import EMBEDDING_DIMENSIONS, settings
 from app.db.models import Document, DocumentChunk
 from app.main import app
@@ -110,6 +111,11 @@ def client(database, vector_engine, embeddings, groq_chat, monkeypatch, tmp_path
     monkeypatch.setattr(settings, "OPENROUTER_API_KEY", None)
     monkeypatch.setattr(settings, "CHUNK_SIZE", 1000)
     monkeypatch.setattr(settings, "CHUNK_OVERLAP", 150)
+    for module in (auth, worker, manage):
+        monkeypatch.setattr(module, "engine", database)
+    for key, value in dict(ALLOW_REGISTRATION=True, RERANK=False, OCR_ENABLED=False, S3_BUCKET="",
+                           SECURE_COOKIES=False).items():
+        monkeypatch.setattr(settings, key, value)
     monkeypatch.setattr(documents, "engine", database)
     monkeypatch.setattr(chat, "engine", database)
     monkeypatch.setattr(nodes, "create_embedder", lambda input_type: embeddings)
@@ -120,9 +126,12 @@ def client(database, vector_engine, embeddings, groq_chat, monkeypatch, tmp_path
     chat.get_chat_graph.cache_clear()
     try:
         with TestClient(app) as test_client:
+            response = test_client.post("/api/v1/auth/register", json={
+                "username": "tester", "password": "test-password-123"
+            })
+            assert response.status_code == 201, response.text
             yield test_client
     finally:
         chat.get_chat_graph.cache_clear()
         with database.begin() as connection:
-            connection.execute(delete(DocumentChunk))
-            connection.execute(delete(Document))
+            connection.exec_driver_sql("TRUNCATE accounts, usage_limits, invitations, pending_removals CASCADE")
