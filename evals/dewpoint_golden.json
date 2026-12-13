@@ -1,0 +1,110 @@
+[
+    {
+        "question": "How many paid annual leave days do full-time employees get?",
+        "reference": "Full-time employees get 24 days of paid annual leave per calendar year.",
+        "page": 2,
+        "quote": "Full-time employees receive 24 days of paid annual leave per calendar year."
+    },
+    {
+        "question": "How much does the DewPoint Sensor cost?",
+        "reference": "The DewPoint Sensor costs 4,500 rupees per unit.",
+        "page": 1,
+        "quote": "The flagship product is the DewPoint Sensor, a solar-powered soil moisture probe that costs 4,500 rupees per unit."
+    },
+    {
+        "question": "Who is the Chief Security Officer?",
+        "reference": "The Chief Security Officer is Rajan Pillai.",
+        "page": 3,
+        "quote": "The security team is led by Chief Security Officer Rajan Pillai."
+    },
+    {
+        "question": "What is the support phone number?",
+        "reference": "The support phone number is 1800-555-0142.",
+        "page": 3,
+        "quote": "The support phone number is 1800-555-0142."
+    },
+    {
+        "question": "Where was Nimbus Orchard founded?",
+        "reference": "Nimbus Orchard was founded in Karaikudi, Tamil Nadu.",
+        "page": 1,
+        "quote": "Nimbus Orchard is a fictional agri-tech company founded in 2014 by Leela Venkataraman and Tomas Brandt in the town of Karaikudi, Tamil Nadu."
+    },
+    {
+        "question": "How many days of leave can I carry over, and when do the extra days expire?",
+        "reference": "Up to 10 unused days can be carried over to the next year. Any carried-over days beyond that limit expire on March 31.",
+        "page": 2,
+        "quote": "Unused leave can be carried over to the next year, up to a maximum of 10 days. Any carried-over days beyond this limit expire on March 31."
+    },
+    {
+        "question": "Which days must I be in the office?",
+        "reference": "Employees must work from the office on Tuesdays and Thursdays.",
+        "page": 2,
+        "quote": "Employees must work from the office on Tuesdays and Thursdays, and may work remotely on the other three days."
+    },
+    {
+        "question": "What do I get for setting up a home office?",
+        "reference": "Remote employees get a one-time home office stipend of 25,000 rupees and a monthly internet allowance of 1,000 rupees.",
+        "page": 2,
+        "quote": "The company gives every remote employee a one-time home office stipend of 25,000 rupees, and a monthly internet allowance of 1,000 rupees."
+    },
+    {
+        "question": "How long do I have to report a lost laptop?",
+        "reference": "A lost device must be reported within 2 hours, by emailing the security team.",
+        "page": 3,
+        "quote": "If an employee loses a device or suspects a phishing attack, they must report it within 2 hours by emailing the security team at secops@nimbusorchard.example."
+    },
+    {
+        "question": "How long is the DewPoint Sensor warranty, and what isn't covered?",
+        "reference": "The warranty is 2 years and covers manufacturing defects. Damage from flooding above 1 meter, lightning or physical tampering is not covered.",
+        "page": 3,
+        "quote": "The DewPoint Sensor comes with a 2-year warranty covering manufacturing defects. Damage from flooding above 1 meter, lightning or physical tampering is not covered."
+    },
+    {
+        "question": "What is the difference between the CanopyCloud Basic and Pro plans?",
+        "reference": "Basic costs 600 rupees per month and supports up to 20 sensors. Pro costs 1,800 rupees per month and supports up to 200 sensors, plus weather forecast integration and SMS alerts.",
+        "page": 1,
+        "quote": "The Basic plan costs 600 rupees per month and supports up to 20 sensors. The Pro plan costs 1,800 rupees per month and supports up to 200 sensors, plus weather forecast integration and SMS alerts."
+    },
+    {
+        "question": "Why was the DewPoint Sensor created?",
+        "reference": "The first prototype was built in 2016 after a drought destroyed 40 percent of the orchard's pear harvest.",
+        "page": 4,
+        "quote": "2016: The first prototype of the DewPoint Sensor is built after a drought destroyed 40 percent of the orchard's pear harvest."
+    },
+    {
+        "question": "Who runs the company, and who leads technology and finance?",
+        "reference": "Leela Venkataraman is the CEO, Tomas Brandt is the CTO and Priya Natarajan is the CFO.",
+        "page": 4,
+        "quote": "The Chief Executive Officer is Leela Venkataraman. Tomas Brandt serves as Chief Technology Officer. The Chief Financial Officer is Priya Natarajan."
+    },
+    {
+        "question": "If I stay in a hotel in Pune, how much can I claim per night?",
+        "reference": "Hotels are reimbursed up to 6,000 rupees per night in major cities and 3,500 rupees elsewhere. The document does not say whether Pune counts as a major city, so a correct answer states both limits and flags the ambiguity.",
+        "page": [
+            4,
+            4
+        ],
+        "quote": [
+            "Hotel stays are reimbursed up to 6,000 rupees per night in major cities and 3,500 rupees per night elsewhere.",
+            "The Pune office handles sales for western India."
+        ]
+    },
+    {
+        "question": "How long are customer data backups kept, and where are they stored?",
+        "reference": "Customer data is stored in the Mumbai data center region, and backups are kept for 35 days.",
+        "page": 3,
+        "quote": "Customer data is stored in the Mumbai data center region and backed up every night at 2:00 AM IST. Backups are kept for 35 days."
+    },
+    {
+        "question": "What is the company's stock price?",
+        "reference": "Not answerable: the document does not mention a stock price. The bot should say it cannot find this.",
+        "page": null,
+        "quote": null
+    },
+    {
+        "question": "Does Nimbus Orchard offer a gym membership?",
+        "reference": "Not answerable: the document does not mention a gym membership. The bot should say it cannot find this.",
+        "page": null,
+        "quote": null
+    }
+]

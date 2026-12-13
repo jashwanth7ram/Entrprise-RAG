@@ -1,0 +1,7 @@
+-r requirements.txt
+google-genai==3.9.0
+httpx==0.29.0
+httpx2==2.18.0
+instructor[google-genai]==1.18.0
+pytest==9.2.0
+ragas==0.4.4

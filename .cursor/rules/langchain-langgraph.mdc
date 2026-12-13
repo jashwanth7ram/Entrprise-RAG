@@ -1,0 +1,10 @@
+---
+description: Prefer built-in LangChain and LangGraph components in this RAG project
+alwaysApply: true
+---
+
+# LangChain and LangGraph
+
+- Use LangGraph to orchestrate ingestion and retrieval. Prefer its built-in state, nodes, and routing APIs.
+- Use existing LangChain loaders, text splitters, embedding integrations, and retrievers whenever they meet the task. For PostgreSQL vector retrieval, configure `PGVectorStore` against the existing chunk table and use `as_retriever()`.
+- Add custom glue only where the built-ins leave a project requirement unmet, such as mapping citation metadata or enforcing application permissions. Keep that code small and explain why it is needed.

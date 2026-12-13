@@ -1,0 +1,25 @@
+{
+  "name": "folio-rag-chat",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@fontsource-variable/roboto": "^5.3.1",
+    "border-beam": "^1.4.1",
+    "bot-avatars": "^0.2.2",
+    "liquid-gooey": "^0.2.2",
+    "lucide-react": "^1.90.0",
+    "metal-fx": "^2.0.11",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2"
+  }
+}
