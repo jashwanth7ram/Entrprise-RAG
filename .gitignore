@@ -1,6 +1,17 @@
 
 .env
+.env.*
+!.env.example
+.DS_Store
 .venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+uploads/
+evals/*.zip
+# Local runs can include retrieved document text, IDs and per-request traces.
+evals/*.json
+!evals/dewpoint_golden.json
+evals/*.report.md
+frontend/node_modules/
+frontend/dist/

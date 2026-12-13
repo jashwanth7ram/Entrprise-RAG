@@ -1,6 +1,10 @@
+from typing import Literal
 
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
+
+EMBEDDING_DIMENSIONS = 1024
 
 
 class Settings(BaseSettings):
@@ -9,6 +13,21 @@ class Settings(BaseSettings):
     POSTGRES_PASSWORD: str
     POSTGRES_HOST: str = "localhost"
     POSTGRES_PORT: int = 5432
+    OPENROUTER_API_KEY: SecretStr | None = None
+    OPENROUTER_PAID_EMBEDDINGS: bool = False
+    GROQ_API_KEY: SecretStr | None = None
+    GOOGLE_API_KEY: SecretStr | None = None
+    GEMINI_API_KEY: SecretStr | None = None
+    CHAT_MODEL: str = "openai/gpt-oss-20b"
+    CHAT_ARCHITECTURE: Literal["evidence_first", "verified_draft"] = "verified_draft"
+    EVAL_MODEL: str = "gemini-3.5-flash-lite"
+    LANGFUSE_ENABLED: bool = True
+    LANGFUSE_PUBLIC_KEY: SecretStr | None = None
+    LANGFUSE_SECRET_KEY: SecretStr | None = None
+    LANGFUSE_BASE_URL: str | None = None
+    CHAT_MAX_OUTPUT_TOKENS: int = Field(default=5000, gt=0)
+    CHUNK_SIZE: int = 1000
+    CHUNK_OVERLAP: int = 150
 
     model_config = SettingsConfigDict(
         env_file=".env",
